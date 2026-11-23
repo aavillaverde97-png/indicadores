@@ -939,8 +939,8 @@ function evChart(){
    ?(esDepto?'Evolución del m² — Paraná, CABA y costo de construir':(t=='Local'?'Evolución del m² — Paraná · Locales':'Evolución del m² — Paraná · '+typeName(t)+' y costo de construir'))
    :'Evolución del m² — '+zN(scope)+' · '+typeName(t);
  if(eS)eS.innerHTML=esCiudad
-   ?(esDepto?'Precio del m² en dólares en el tiempo. <b>Paraná</b> (mes a mes), <b>CABA</b> como mercado madre (deptos usados, serie mensual de Monitor Inmobiliario desde 2017) y el <b>costo de construir</b> (Colegio de Arquitectos, pasado a USD con el dólar del mes). Los puntos sueltos son el depto <b>usado</b> y el <b>a estrenar</b> de este mes. Prendé o apagá las series con los botones de arriba.'
-           :'Precio del m² de '+typeName(t)+' en Paraná, mes a mes'+(t=='Local'?'':', contra el <b>costo de construir</b> una vivienda (Colegio de Arquitectos, en USD del mes) y, este mes, el <b>usado</b> y el <b>a estrenar</b>')+'. Filtrá por <b>área</b> arriba para ver una zona.')
+   ?(esDepto?'Precio del m² en dólares en el tiempo. <b>Paraná</b> (mes a mes), <b>CABA</b> como mercado madre (deptos usados, serie mensual de Monitor Inmobiliario desde 2017) y el <b>costo de construir</b> (Colegio de Arquitectos, pasado a USD con el dólar del mes). Prendé o apagá las series con los botones de arriba.'
+           :'Precio del m² de '+typeName(t)+' en Paraná, mes a mes'+(t=='Local'?'':', contra el <b>costo de construir</b> una vivienda (Colegio de Arquitectos, en USD del mes)')+'. Filtrá por <b>área</b> arriba para ver una zona.')
    :'Precio del m² de '+typeName(t)+' en <b>'+zN(scope)+'</b>, mes a mes, contra el promedio de la ciudad. (Nivel barrio: en preparación, necesita más muestra.)';
  if(eN)eN.textContent=(esDepto||!esCiudad)?'':'CABA no tiene serie de '+typeName(t)+' (Monitor Inmobiliario solo mide departamentos), por eso no se muestra como referencia en esta pestaña.';
  function yv(v,base){return evMode=='idx'?(base?Math.round(v/base*1000)/10:null):v;}
@@ -960,11 +960,8 @@ function evChart(){
   if(esDepto&&cc.torre&&cc.torre.length){var bT=cc.torre[cc.torre.length-1].precio_usd;
    ds.push({type:'line',label:'Llave en mano · edificio',data:cc.torre.map(function(x){return {x:cMes(x.mes),y:yv(x.precio_usd,bT),raw:x.precio_usd,trim:'Edificio · '+x.mes};}),borderColor:'#C0871A',backgroundColor:'#C0871A',borderWidth:2,borderDash:[6,3],pointRadius:2,tension:.15,fill:false});}
  }
- // usado y a estrenar de ESTE mes (solo ciudad: el dato es de toda la ciudad), en la x del ultimo punto
- var nu=(P.nuevo_usado||{})[t];
- if(esCiudad&&nu&&nu.usado&&nu.estrenar&&parD.length){var xl=parD[parD.length-1].x,tl=parRows[parRows.length-1].mes;
-  ds.push({type:'scatter',label:'Usado (este mes)',data:[{x:xl,y:yv(nu.usado,baseP),raw:nu.usado,trim:'Usado · '+tl}],borderColor:'#833A4D',backgroundColor:'#fff',borderWidth:2,pointRadius:7,pointStyle:'rectRot'});
-  ds.push({type:'scatter',label:'A estrenar (este mes)',data:[{x:xl,y:yv(nu.estrenar,baseP),raw:nu.estrenar,trim:'A estrenar · '+tl}],borderColor:'#9E5C68',backgroundColor:'#9E5C68',pointRadius:7,pointStyle:'triangle'});}
+ // (sin puntos sueltos de usado / a estrenar del mes: confundían contra la línea de Paraná — ADR-0043;
+ //  esos valores viven en las tarjetas de premium de abajo)
  var cn=$('#ccNote'),c0=(cc.costo||[])[0],cl=(cc.costo||[])[(cc.costo||[]).length-1];
  var cnb=$('#ccNoteBox');if(cnb)cnb.style.display=(conConstr&&c0)?'':'none';
  if(cn)cn.innerHTML=(conConstr&&c0)?('El costo de construir se pasa a dólares con el tipo de cambio mayorista promedio del <b>BCRA</b> de cada mes (de $'+nf(c0.usd)+' en '+mesLabel(c0.mes)+' a $'+nf(cl.usd)+' en '+mesLabel(cl.mes)+'), no con un dólar fijo. Costo en pesos: <a href="'+(cc.costo_url||'https://www.colegioarquitectos.org.ar/')+'" rel="noopener" target="_blank">Colegio de Arquitectos de Entre Ríos</a>; dólar: <a href="https://www.bcra.gob.ar/" rel="noopener" target="_blank">BCRA</a>. <b>Vivienda</b> = unifamiliar; <b>edificio</b> = modelo torre, el que se compara con un departamento.'):'';
